@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hash Table Collision Resolution Simulator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f6fa;
+        color: #333;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #00509e;
+        margin-bottom: 10px;
+    }
+    .input-container {
+        margin: 20px auto;
+        max-width: 400px;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+        text-align: left;
+        font-weight: bold;
+    }
+    input, select, button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+    }
+    button {
+        background: #00509e;
+        color: white;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+    button:hover {
+        background: #0074d9;
+    }
+    .table-container {
+        margin-top: 30px;
+        display: inline-block;
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        text-align: left;
+    }
+    .slot {
+        border-bottom: 1px solid #ddd;
+        padding: 5px;
+        font-family: monospace;
+    }
+    .slot span {
+        color: #0074d9;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+    <h1>📘 Hash Table Collision Resolution Simulator</h1>
+    <p>Enter ISBN values and visualize hashing techniques</p>
+
+    <div class="input-container">
+        <label for="tableSize">Table Size:</label>
+        <input type="number" id="tableSize" min="1" placeholder="Enter hash table size">
+
+        <label for="isbnList">ISBN Numbers (comma-separated):</label>
+        <input type="text" id="isbnList" placeholder="e.g. 1011,2034,3056,4012,5098,6113">
+
+        <label for="method">Select Collision Resolution Method:</label>
+        <select id="method">
+            <option value="linear">Linear Probing</option>
+            <option value="quadratic">Quadratic Probing</option>
+            <option value="chaining">Chaining</option>
+        </select>
+
+        <button onclick="runHashing()">Generate Hash Table</button>
+    </div>
+
+    <div id="output" class="table-container" style="display:none;"></div>
+
+<script>
+function runHashing() {
+    const tableSize = parseInt(document.getElementById("tableSize").value);
+    const isbnInput = document.getElementById("isbnList").value.trim();
+    const method = document.getElementById("method").value;
+    const outputDiv = document.getElementById("output");
+    outputDiv.innerHTML = "";
+
+    if (!tableSize || !isbnInput) {
+        alert("Please enter table size and ISBN numbers!");
+        return;
+    }
+
+    const keys = isbnInput.split(",").map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+    if (keys.length === 0) {
+        alert("Please enter valid ISBN numbers!");
+        return;
+    }
+
+    if (method === "linear") {
+        const table = new Array(tableSize).fill(null);
+        keys.forEach(key => {
+            let index = key % tableSize;
+            while (table[index] !== null) {
+                index = (index + 1) % tableSize;
+            }
+            table[index] = key;
+        });
+        showTable(table, "Linear Probing");
+
+    } else if (method === "quadratic") {
+        const table = new Array(tableSize).fill(null);
+        keys.forEach(key => {
+            let hash = key % tableSize;
+            let j = 0;
+            let index;
+            do {
+                index = (hash + j * j) % tableSize;
+                j++;
+            } while (table[index] !== null && j < tableSize);
+            if (table[index] === null) table[index] = key;
+        });
+        showTable(table, "Quadratic Probing");
+
+    } else if (method === "chaining") {
+        const table = new Array(tableSize).fill(null).map(() => []);
+        keys.forEach(key => {
+            const hash = key % tableSize;
+            table[hash].push(key);
+        });
+        showChainingTable(table);
+    }
+
+    outputDiv.style.display = "block";
+}
+
+function showTable(table, title) {
+    const outputDiv = document.getElementById("output");
+    outputDiv.innerHTML = `<h3>${title}</h3>`;
+    table.forEach((val, i) => {
+        outputDiv.innerHTML += `<div class='slot'>[${i}] : <span>${val === null ? "---" : val}</span></div>`;
+    });
+}
+
+function showChainingTable(table) {
+    const outputDiv = document.getElementById("output");
+    outputDiv.innerHTML = `<h3>Chaining</h3>`;
+    table.forEach((chain, i) => {
+        const chainStr = chain.length ? chain.join(" → ") : "---";
+        outputDiv.innerHTML += `<div class='slot'>[${i}] : <span>${chainStr}</span></div>`;
+    });
+}
+</script>
+
+</body>
+</html>
